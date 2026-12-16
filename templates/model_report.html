@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Report | JobShield AI</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<nav class="nav"><a class="brand" href="{{ url_for('home') }}"><span class="shield">◆</span> JobShield <span class="ai">AI</span></a>
+<div class="nav-links"><a href="{{ url_for('home') }}">New scan</a><a href="{{ url_for('history') }}">Scan history</a></div></nav>
+<main class="container"><section class="hero"><div class="eyebrow">MACHINE LEARNING</div><h1>Model <span>report</span></h1><p>Hold-out evaluation of the included sample dataset.</p></section>
+<section class="panel">
+{% if message %}<p>{{ message }}</p>{% else %}
+<p class="subtle">Dataset: {{ metrics.dataset_count }} examples · Test split: {{ metrics.test_count }} examples</p>
+<div class="metric-grid">
+<div class="metric"><strong>{{ metrics.accuracy }}%</strong><span>Accuracy</span></div>
+<div class="metric"><strong>{{ metrics.precision }}%</strong><span>Precision (fake class)</span></div>
+<div class="metric"><strong>{{ metrics.recall }}%</strong><span>Recall (fake class)</span></div>
+<div class="metric"><strong>{{ metrics.f1 }}%</strong><span>F1-score (fake class)</span></div>
+</div>
+<h3>Confusion matrix</h3><p class="subtle">Rows = actual class; columns = predicted class. Class 0 = sample legitimate, class 1 = sample suspicious.</p>
+<table class="matrix"><tr><th></th><th>Predicted 0</th><th>Predicted 1</th></tr>
+<tr><th>Actual 0</th><td>{{ metrics.matrix[0][0] }}</td><td>{{ metrics.matrix[0][1] }}</td></tr>
+<tr><th>Actual 1</th><td>{{ metrics.matrix[1][0] }}</td><td>{{ metrics.matrix[1][1] }}</td></tr></table>
+{% endif %}
+<div class="note"><strong>Important limitation:</strong> The included dataset is small and illustrative. These metrics can change significantly with a different split and do not demonstrate real-world fraud-detection performance. Replace it with a larger, verified, legally usable dataset before making accuracy claims.</div>
+</section></main></body></html>

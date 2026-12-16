@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobShield AI | Job Scam Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="{{ url_for('home') }}"><span class="shield">◆</span> JobShield <span class="ai">AI</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('history') }}">Scan history</a>
+      <a href="{{ url_for('model_report') }}">Model report</a>
+    </div>
+  </nav>
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">SMARTER JOB SEARCHING</div>
+      <h1>Is this job offer <span>really safe?</span></h1>
+      <p>Paste a job or internship description. JobShield AI checks common warning signs and gives a risk assessment.</p>
+    </section>
+
+    <section class="panel">
+      <form method="POST">
+        <label for="description">Paste job or internship description *</label>
+        <textarea id="description" name="description" minlength="30" required
+          placeholder="Paste the complete job description here...">{{ description }}</textarea>
+        <div class="field-grid">
+          <div><label for="company_name">Company name (optional)</label>
+            <input id="company_name" name="company_name" value="{{ company_name }}" placeholder="e.g. Example Technologies"></div>
+          <div><label for="website">Company website (optional)</label>
+            <input id="website" name="website" value="{{ website }}" placeholder="https://company.com"></div>
+          <div class="full"><label for="contact_email">Recruiter contact email (optional)</label>
+            <input id="contact_email" name="contact_email" type="email" value="{{ contact_email }}" placeholder="recruiter@company.com"></div>
+        </div>
+        <div class="form-bottom">
+          <span>Tip: Include salary, company details, requirements and contact information.</span>
+          <button type="submit">Analyze offer <span>→</span></button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+      {% if result.error %}
+        <div class="message error">{{ result.error }}</div>
+      {% else %}
+        <section class="result-card">
+          <div class="result-heading">
+            <div><div class="eyebrow">ANALYSIS RESULT</div><h2>Your job offer assessment</h2></div>
+            <span class="status {{ result.css_class }}">{{ result.verdict }}</span>
+          </div>
+          <div class="score-row">
+            <div class="score">{{ result.score }}<small>/100</small></div>
+            <div><strong>Risk score</strong><p>Higher score means more warning signs were found.</p></div>
+          </div>
+          <div class="meter"><div class="{{ result.css_class }}" style="width: {{ result.score }}%"></div></div>
+          <p class="subtle">Illustrative model estimate: {{ result.model_estimate }}% · Not a calibrated fraud probability.</p>
+          <h3>Suspicious indicators</h3>
+          <ul class="flags">{% for flag in result.flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+          <h3>Company verification checks</h3>
+          <p class="subtle">These are preliminary consistency checks only. JobShield does not query government registries or verify website ownership.</p>
+          <ul class="checks">
+            {% for name, detail, level in result.company_checks %}
+              <li><span class="check-tag {{ level }}">{{ name }}</span><span>{{ detail }}</span></li>
+            {% endfor %}
+          </ul>
+          <div class="note"><strong>Safety reminder:</strong> Verify the employer using contact details found independently. Never pay to get a job, and never share OTPs, passwords or banking PINs.</div>
+        </section>
+      {% endif %}
+    {% endif %}
+
+    <section class="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div><b>01</b><strong>Paste</strong><p>Add the job description and optional company details.</p></div>
+        <div><b>02</b><strong>Analyze</strong><p>Text model and warning-sign checks run.</p></div>
+        <div><b>03</b><strong>Review</strong><p>Read the risk score, reasons and company checks.</p></div>
+      </div>
+    </section>
+    <footer>JobShield AI · College project prototype</footer>
+  </main>
+</body>
+</html>

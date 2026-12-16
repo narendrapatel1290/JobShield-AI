@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scan History | JobShield AI</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<nav class="nav"><a class="brand" href="{{ url_for('home') }}"><span class="shield">◆</span> JobShield <span class="ai">AI</span></a>
+<div class="nav-links"><a href="{{ url_for('home') }}">New scan</a><a href="{{ url_for('model_report') }}">Model report</a></div></nav>
+<main class="container">
+<section class="hero"><div class="eyebrow">YOUR PREVIOUS CHECKS</div><h1>Scan <span>history</span></h1><p>Recent analyses saved on this computer.</p></section>
+{% with messages = get_flashed_messages() %}{% if messages %}<div class="message">{{ messages[0] }}</div>{% endif %}{% endwith %}
+<section class="panel">
+{% if scans %}
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Company</th><th>Verdict</th><th>Score</th><th>Indicators</th></tr></thead><tbody>
+{% for scan in scans %}<tr><td>{{ scan["created_at"] }}</td><td>{{ scan["company_name"] or "Not provided" }}</td>
+<td><span class="status {% if scan['score'] >= 60 %}danger{% elif scan['score'] >= 35 %}warning{% else %}safe{% endif %}">{{ scan["verdict"] }}</span></td>
+<td>{{ scan["score"] }}/100</td><td class="history-flags">{{ scan["flags"].replace("\n", " · ") }}</td></tr>{% endfor %}
+</tbody></table></div>
+<form method="POST" action="{{ url_for('clear_history') }}" onsubmit="return confirm('Delete all saved scan history?')"><button class="secondary" type="submit">Clear history</button></form>
+{% else %}<p class="subtle">No scans saved yet. Analyze a job offer to create your first history entry.</p>{% endif %}
+</section></main></body></html>
